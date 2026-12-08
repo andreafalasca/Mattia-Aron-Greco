@@ -9,4 +9,4 @@ npm run typecheck
 npm run build
 ```
 
-Il PDF e i file allegati non includevano i video e le immagini originali: l'hero e il portfolio usano temporaneamente immagini Pexels di esempio. Il modulo non invia dati: occorre configurare un servizio di invio e i recapiti prima della pubblicazione.
+Il PDF e i file allegati non includevano i video e le immagini originali: l'hero usa un video Pexels remoto di esempio e il portfolio immagini di esempio; la disponibilità dei media dipende da Pexels. Il modulo non invia dati: occorre configurare un servizio di invio e i recapiti prima della pubblicazione.

@@ -7,7 +7,7 @@ export default function Cursor() {
   const label = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const w = wrap.current!;
     const c = circle.current!;
     const l = label.current!;

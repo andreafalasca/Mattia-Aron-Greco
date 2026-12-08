@@ -24,5 +24,5 @@ export default function App() {
     const timer = setTimeout(() => ScrollTrigger.refresh(), 200);
     return () => clearTimeout(timer);
   }, [ready]);
-  return <><div className="grain" aria-hidden /><Cursor />{!loaded && <Preloader onReveal={() => setReady(true)} onDone={() => setLoaded(true)} />}<Header visible={ready} /><PortfolioSite /></>;
+  return <><div className="grain" aria-hidden /><Cursor />{!loaded && <Preloader onReveal={() => setReady(true)} onDone={() => setLoaded(true)} />}<Header visible={ready} /><PortfolioSite ready={ready} /></>;
 }

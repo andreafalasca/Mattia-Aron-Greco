@@ -22,7 +22,8 @@ export function getLenis() {
 
 export function scrollToTarget(target: string | number | HTMLElement) {
   instance?.scrollTo(target, {
-    duration: 1.8,
+    immediate: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    duration: 1.1,
     easing: (t: number) => 1 - Math.pow(1 - t, 4),
   });
 }
