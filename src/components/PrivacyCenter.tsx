@@ -1,0 +1,27 @@
+import { useEffect, useRef } from "react";
+
+const KEY = "mattia-media-preference-v1";
+export function readMediaPreference(): boolean | null {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+    return saved && typeof saved.allowed === "boolean" ? saved.allowed : null;
+  } catch { return null; }
+}
+export function saveMediaPreference(allowed: boolean) {
+  try { localStorage.setItem(KEY, JSON.stringify({ allowed, date: new Date().toISOString(), version: 1 })); } catch { /* Preference remains in memory for this visit. */ }
+}
+
+type Props = { media: boolean | null; onChoose: (allowed: boolean) => void; view: "privacy" | "cookies" | null; onCloseView: () => void; openView: (view: "privacy" | "cookies") => void; settingsOpen: boolean; onCloseSettings: () => void };
+export default function PrivacyCenter({ media, onChoose, view, onCloseView, openView, settingsOpen, onCloseSettings }: Props) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const node = dialog.current;
+    if (view && node && !node.open) node.showModal();
+    if (!view && node?.open) node.close();
+  }, [view]);
+  const showBanner = media === null || settingsOpen;
+  return <>
+    {showBanner && <aside className="privacy-banner" aria-label="Preferenze contenuti esterni"><button className="privacy-close" aria-label="Chiudi senza attivare contenuti esterni" onClick={() => { onChoose(false); onCloseSettings(); }}>×</button><p className="mono privacy-kicker">Privacy e contenuti esterni</p><h2>La scelta è tua.</h2><p>Usiamo la memoria del browser per le funzioni del sito. Foto e video di esempio sono forniti da Pexels: se li attivi, il browser si collega a Pexels e comunica dati di navigazione come l’indirizzo IP. Senza attivarli puoi comunque usare il sito.</p><p className="privacy-links"><button onClick={() => openView("privacy")}>Informativa privacy</button><span> · </span><button onClick={() => openView("cookies")}>Cookie e dati locali</button></p><div className="privacy-actions"><button onClick={() => onChoose(false)}>Solo necessari</button><button onClick={() => onChoose(true)}>Attiva foto e video</button></div></aside>}
+    <dialog ref={dialog} className="privacy-dialog" aria-labelledby="policy-title" data-lenis-prevent onCancel={event => { event.preventDefault(); onCloseView(); }} onClick={event => { if (event.target === event.currentTarget) onCloseView(); }}><button className="privacy-dialog-close" onClick={onCloseView} aria-label="Chiudi informativa">×</button><div className="policy-content">{view === "privacy" ? <><p className="mono policy-kicker">Informativa provvisoria</p><h2 id="policy-title">Privacy</h2><p><strong>Informativa da completare prima dell’uso commerciale.</strong> I dati del titolare, i recapiti e le condizioni dei fornitori sono in corso di definizione.</p><h3>Titolare e contatti</h3><p>Identità e recapiti del titolare del trattamento: da confermare. Non è ancora disponibile un contatto per esercitare i diritti privacy.</p><h3>Dati di navigazione</h3><p>Il sito è ospitato su Vercel, che può trattare dati tecnici di connessione come l’indirizzo IP e registri di accesso per fornire e proteggere il servizio. Finalità, base giuridica, tempi di conservazione, destinatari e eventuali trasferimenti extra SEE devono essere verificati dal titolare con il fornitore.</p><h3>Foto e video esterni</h3><p>Se scegli di attivare i contenuti esterni, il browser richiede foto e video ai server Pexels, comunicando dati tecnici di navigazione. Puoi disattivarli in qualsiasi momento dalle preferenze. Informazioni del fornitore: <a href="https://www.pexels.com/privacy-policy/" target="_blank" rel="noreferrer">privacy Pexels ↗</a>. L’eventuale trasferimento e le relative garanzie sono da verificare.</p><h3>Modulo contatti</h3><p>Il modulo è una demo e non invia né memorizza i dati. Prima di attivarlo sarà necessario specificare titolare, finalità, base giuridica, destinatari e periodo di conservazione.</p><h3>Diritti</h3><p>Nei casi previsti dal GDPR puoi chiedere accesso, rettifica, cancellazione, limitazione, portabilità, opposizione e revoca del consenso, e presentare reclamo al Garante per la protezione dei dati personali. I recapiti per le richieste saranno aggiunti dopo la conferma del titolare.</p></> : <><p className="mono policy-kicker">Informativa provvisoria</p><h2 id="policy-title">Cookie e dati locali</h2><p>Questa versione usa la memoria del browser, non un sistema pubblicitario integrato nel codice del sito. I comportamenti di Vercel e Pexels devono essere verificati anche in produzione prima della pubblicazione definitiva.</p><h3>Memoria di sessione</h3><p><code>intro-seen</code> ricorda che hai già visto l’introduzione; dura per la sessione della scheda e può essere cancellata nelle impostazioni del browser.</p><h3>Preferenza per contenuti esterni</h3><p><code>mattia-media-preference-v1</code> conserva nel browser la tua scelta, la data e la versione della preferenza, finché non la modifichi o cancelli i dati del browser. Foto e video esterni sono disattivati per impostazione predefinita.</p><h3>Gestisci preferenze</h3><p>Puoi cambiare idea in qualsiasi momento dal pulsante “Preferenze privacy” nel footer. Dopo la disattivazione, i contenuti esterni vengono rimossi dalla pagina; eventuali dati già ricevuti da Pexels restano soggetti alla sua informativa.</p></>}</div></dialog>
+  </>;
+}
