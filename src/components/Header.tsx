@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getLenis, scrollToTarget } from "../lib/scroll";
-import { RollText, useLecceTime } from "./ui";
 
 const links = [
   { label: "Lavori", href: "#lavori" },
@@ -11,88 +10,50 @@ const links = [
 
 export default function Header({ visible }: { visible: boolean }) {
   const [open, setOpen] = useState(false);
-  const time = useLecceTime(true);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const mobileNav = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const l = getLenis();
-    if (!l) return;
-    if (open) l.stop();
-    else if (visible) l.start();
+    const lenis = getLenis();
+    if (open) lenis?.stop();
+    else if (visible) lenis?.start();
+    return () => { if (visible) lenis?.start(); };
   }, [open, visible]);
+
+  useEffect(() => {
+    if (!open) return;
+    mobileNav.current?.querySelector<HTMLAnchorElement>("a")?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { setOpen(false); menuButton.current?.focus(); }
+      if (event.key === "Tab") {
+        const items: HTMLElement[] = [menuButton.current, ...Array.from(mobileNav.current?.querySelectorAll<HTMLAnchorElement>("a") ?? [])].filter((item): item is HTMLButtonElement | HTMLAnchorElement => item !== null);
+        const index = items.indexOf(document.activeElement as HTMLElement);
+        if (event.shiftKey && index === 0) { event.preventDefault(); items[items.length - 1]?.focus(); }
+        else if (!event.shiftKey && index === 0) { event.preventDefault(); items[1]?.focus(); }
+        else if (!event.shiftKey && index === items.length - 1) { event.preventDefault(); items[0]?.focus(); }
+      }
+    };
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const onResize = () => { if (desktop.matches) setOpen(false); };
+    document.addEventListener("keydown", onKey);
+    desktop.addEventListener("change", onResize);
+    return () => { document.removeEventListener("keydown", onKey); desktop.removeEventListener("change", onResize); };
+  }, [open]);
 
   const go = (href: string) => {
     setOpen(false);
-    setTimeout(() => scrollToTarget(href), open ? 350 : 0);
+    getLenis()?.start();
+    window.requestAnimationFrame(() => scrollToTarget(href));
   };
 
-  return (
-    <>
-      <header
-        className={`fixed inset-x-0 top-0 z-[95] flex items-start justify-between px-5 py-5 text-white mix-blend-difference transition-all duration-1000 md:px-10 md:py-6 ${
-          visible ? "translate-y-0 opacity-100" : "-translate-y-6 opacity-0"
-        }`}
-      >
-        <a
-          href="#top"
-          onClick={(e) => {
-            e.preventDefault();
-            go("#top");
-          }}
-          className="font-display text-[1.05rem] font-bold leading-[0.95] tracking-tight"
-        >
-          MATTIA
-          <br />
-          <span className="opacity-60">ARON GRECO</span>
-        </a>
-
-        <p className="mono hidden pt-1 text-center md:block">
-          Lecce, IT
-          <br />
-          <span className="tabular-nums opacity-70">{time}</span>
-        </p>
-
-        <nav className="hidden items-center gap-8 pt-1 md:flex">
-          {links.map((l) => (
-            <a
-              key={l.href}
-              href={l.href}
-              onClick={(e) => {
-                e.preventDefault();
-                go(l.href);
-              }}
-              className="mono roll-hover"
-            >
-              <RollText>{l.label}</RollText>
-            </a>
-          ))}
-        </nav>
-
-        <div className="header-actions"><a href="#contatti" className="header-quote" onClick={(e) => { e.preventDefault(); go("#contatti"); }}>Preventivo</a><button className="header-menu md:hidden" onClick={() => setOpen((o) => !o)} aria-label={open ? "Chiudi menu" : "Apri menu"} aria-expanded={open}><span>{open ? "×" : "☰"}</span></button></div>
-      </header>
-
-      {/* Mobile menu */}
-      <div
-        className="fixed inset-0 z-[90] flex flex-col justify-end bg-ink px-5 pb-10 text-bone transition-[clip-path] duration-[900ms] ease-[cubic-bezier(0.76,0,0.24,1)] md:hidden"
-        style={{ clipPath: open ? "inset(0 0 0 0)" : "inset(0 0 100% 0)" }}
-      >
-        <nav className="flex flex-col gap-2">
-          {links.map((l, i) => (
-            <a
-              key={l.href}
-              href={l.href}
-              onClick={(e) => {
-                e.preventDefault();
-                go(l.href);
-              }}
-              className="font-display text-[15vw] font-extrabold uppercase leading-[0.95] tracking-[-0.04em]"
-            >
-              <span className="mono mr-3 align-top text-stone">0{i + 1}</span>
-              {l.label}
-            </a>
-          ))}
-        </nav>
-        <p className="mono mt-8 text-stone">Lecce, IT — {time}</p>
-      </div>
-    </>
-  );
+  return <>
+    <header className={`site-header ${visible ? "is-visible" : ""}`}>
+      <a href="#top" className="header-brand" onClick={e => { e.preventDefault(); go("#top"); }}>MATTIA<br /><span>ARON GRECO</span></a>
+      <nav className="desktop-nav" aria-label="Navigazione principale">{links.map(link => <a key={link.href} href={link.href} onClick={e => { e.preventDefault(); go(link.href); }}>{link.label}</a>)}</nav>
+      <div className="header-actions"><a href="#contatti" className="header-quote" onClick={e => { e.preventDefault(); go("#contatti"); }}>Preventivo ↗</a><button ref={menuButton} type="button" className={`header-menu ${open ? "is-open" : ""}`} onClick={() => setOpen(value => !value)} aria-controls="mobile-nav" aria-label={open ? "Chiudi menu" : "Apri menu"} aria-expanded={open}><span></span><span></span></button></div>
+    </header>
+    <div id="mobile-nav" className={`mobile-menu ${open ? "is-open" : ""}`} inert={!open} aria-hidden={!open}>
+      <p className="mono mobile-menu-label">Videomaker — Lecce, Italia</p><nav ref={mobileNav} aria-label="Navigazione mobile">{links.map((link, i) => <a key={link.href} href={link.href} onClick={e => { e.preventDefault(); go(link.href); }}><span className="mono">0{i + 1}</span>{link.label}<span aria-hidden>↗</span></a>)}</nav><p className="mono mobile-menu-footer">Mattia Aron Greco © {new Date().getFullYear()}</p>
+    </div>
+  </>;
 }
