@@ -1,0 +1,62 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import PortfolioSite from "../components/PortfolioSite";
+
+vi.mock("../lib/scroll", () => ({
+  gsap: { context: () => ({ revert: () => {} }), utils: { toArray: () => [] } },
+  ScrollTrigger: { refresh: () => {} },
+}));
+
+beforeEach(() => {
+  window.matchMedia = vi.fn().mockImplementation(() => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }));
+});
+afterEach(cleanup);
+
+function renderPage() {
+  return render(<PortfolioSite ready allowMedia={false} openPrivacy={() => {}} openCookies={() => {}} openSettings={() => {}} />);
+}
+
+describe("modulo preventivo", () => {
+  it("richiede il telefono solo se il contatto scelto è telefono o WhatsApp", () => {
+    renderPage();
+    const phone = screen.getByRole("textbox", { name: /telefono/i }) as HTMLInputElement;
+    const email = screen.getByRole("textbox", { name: /^email/i }) as HTMLInputElement;
+    expect(email.required).toBe(true);
+    expect(phone.required).toBe(false);
+    expect(phone.closest("label")?.textContent).toContain("facoltativo");
+    fireEvent.click(screen.getByRole("radio", { name: "Telefono" }));
+    expect(phone.required).toBe(true);
+    expect(phone.closest("label")?.textContent).toContain("obbligatorio");
+    expect(phone.checkValidity()).toBe(false);
+    fireEvent.change(phone, { target: { value: "   " } });
+    expect(phone.checkValidity()).toBe(false);
+    fireEvent.change(phone, { target: { value: "+39 333 1234567" } });
+    expect(phone.checkValidity()).toBe(true);
+    fireEvent.click(screen.getByRole("radio", { name: "WhatsApp" }));
+    expect(phone.required).toBe(true);
+    fireEvent.click(screen.getByRole("radio", { name: "Email" }));
+    expect(phone.required).toBe(false);
+    expect(phone.value).toBe("+39 333 1234567");
+  });
+  it("preseleziona il servizio dalla relativa scheda e mantiene l'invio disabilitato", () => {
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: /02 Servizio 02/i, expanded: false }));
+    fireEvent.click(screen.getByRole("link", { name: /richiedi questo servizio/i }));
+    expect((screen.getByRole("radio", { name: "Servizio 02" }) as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByRole("button", { name: /invio non ancora disponibile/i }) as HTMLButtonElement).disabled).toBe(true);
+  });
+  it("mostra il campo aggiuntivo corretto per la data o il periodo", () => {
+    renderPage();
+    expect(screen.queryByLabelText(/^data$/i)).toBeNull();
+    fireEvent.click(screen.getByRole("radio", { name: "Data precisa" }));
+    expect((screen.getByLabelText(/^data$/i) as HTMLInputElement).required).toBe(true);
+    fireEvent.click(screen.getByRole("radio", { name: "Periodo" }));
+    expect(screen.queryByLabelText(/^data$/i)).toBeNull();
+    expect((screen.getByPlaceholderText("Indica il periodo") as HTMLInputElement).required).toBe(true);
+  });
+  it("non carica immagini o video esterni senza attivazione", () => {
+    const { container } = renderPage();
+    expect(container.querySelectorAll('img[src^="https://"], video[src^="https://"]').length).toBe(0);
+  });
+});
