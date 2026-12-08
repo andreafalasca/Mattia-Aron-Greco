@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { getLenis, scrollToTarget } from "../lib/scroll";
+import { isLightSectionAtHeader } from "../lib/contrast";
 
 const links = [
   { label: "Lavori", href: "#lavori" },
@@ -10,6 +11,8 @@ const links = [
 
 export default function Header({ visible }: { visible: boolean }) {
   const [open, setOpen] = useState(false);
+  const [onLight, setOnLight] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const mobileNav = useRef<HTMLElement>(null);
 
@@ -40,6 +43,24 @@ export default function Header({ visible }: { visible: boolean }) {
     return () => { document.removeEventListener("keydown", onKey); desktop.removeEventListener("change", onResize); };
   }, [open]);
 
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const section = document.getElementById("contatti");
+      const brand = headerRef.current?.querySelector<HTMLElement>(".header-brand");
+      if (!section || !brand) { setOnLight(false); return; }
+      const sectionRect = section.getBoundingClientRect();
+      const brandRect = brand.getBoundingClientRect();
+      setOnLight(isLightSectionAtHeader(sectionRect.top, sectionRect.bottom, brandRect.top + brandRect.height / 2, open));
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => { window.removeEventListener("scroll", schedule); window.removeEventListener("resize", schedule); if (frame) cancelAnimationFrame(frame); };
+  }, [open]);
+
   const go = (href: string) => {
     setOpen(false);
     getLenis()?.start();
@@ -47,7 +68,7 @@ export default function Header({ visible }: { visible: boolean }) {
   };
 
   return <>
-    <header className={`site-header ${visible ? "is-visible" : ""}`}>
+    <header ref={headerRef} className={`site-header ${visible ? "is-visible" : ""} ${onLight ? "is-on-light" : ""}`}>
       <a href="#top" className="header-brand" onClick={e => { e.preventDefault(); go("#top"); }}>MATTIA<br /><span>ARON GRECO</span></a>
       <nav className="desktop-nav" aria-label="Navigazione principale">{links.map(link => <a key={link.href} href={link.href} onClick={e => { e.preventDefault(); go(link.href); }}>{link.label}</a>)}</nav>
       <div className="header-actions"><a href="#contatti" className="header-quote" onClick={e => { e.preventDefault(); go("#contatti"); }}>Preventivo ↗</a><button ref={menuButton} type="button" className={`header-menu ${open ? "is-open" : ""}`} onClick={() => setOpen(value => !value)} aria-controls="mobile-nav" aria-label={open ? "Chiudi menu" : "Apri menu"} aria-expanded={open}><span></span><span></span></button></div>

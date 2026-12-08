@@ -6,6 +6,7 @@ Portfolio con sei progetti e servizi dimostrativi. I video e le fotografie usati
 npm ci
 npm run dev
 npm run typecheck
+npm test
 npm run build
 ```
 
