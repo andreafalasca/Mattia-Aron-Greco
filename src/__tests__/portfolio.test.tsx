@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import PortfolioSite from "../components/PortfolioSite";
 
 vi.mock("../lib/scroll", () => ({
-  gsap: { context: () => ({ revert: () => {} }), utils: { toArray: () => [] } },
+  gsap: { matchMedia: () => ({ add: () => {}, revert: () => {} }), context: () => ({ revert: () => {} }), utils: { toArray: () => [] } },
   ScrollTrigger: { refresh: () => {} },
 }));
 
@@ -58,5 +58,15 @@ describe("modulo preventivo", () => {
   it("non carica immagini o video esterni senza attivazione", () => {
     const { container } = renderPage();
     expect(container.querySelectorAll('img[src^="https://"], video[src^="https://"]').length).toBe(0);
+  });
+});
+
+
+describe("testo animato", () => {
+  it("mantiene la frase completa e accessibile anche senza animazioni", () => {
+    renderPage();
+    const heading = screen.getByRole("heading", { name: "Sono Mattia Aron Greco, videomaker a Lecce. Trasformo idee, luoghi e persone in immagini in movimento." });
+    expect(heading.textContent).toBe("Sono Mattia Aron Greco, videomaker a Lecce. Trasformo idee, luoghi e persone in immagini in movimento.");
+    expect(heading.querySelectorAll(".statement-letter").length).toBeGreaterThan(0);
   });
 });
