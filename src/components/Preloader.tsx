@@ -7,13 +7,23 @@ export default function Preloader({ onReveal, onDone }: { onReveal: () => void; 
   const bar = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let seen = false;
+    try { seen = sessionStorage.getItem("intro-seen") === "1"; } catch { /* Storage may be unavailable. */ }
+    if (reduced || seen) {
+      const id = window.setTimeout(() => { onReveal(); onDone(); }, 0);
+      return () => window.clearTimeout(id);
+    }
     const obj = { v: 0 };
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ onComplete: onDone });
+      const tl = gsap.timeline({ onComplete: () => {
+        try { sessionStorage.setItem("intro-seen", "1"); } catch { /* Intro still works without storage. */ }
+        onDone();
+      } });
       tl.fromTo(
         ".pl-line",
         { yPercent: 110 },
-        { yPercent: 0, duration: 1.2, ease: "expo.out", stagger: 0.12 },
+        { yPercent: 0, duration: 0.75, ease: "expo.out", stagger: 0.12 },
         0.1
       )
         .fromTo(".pl-fade", { opacity: 0 }, { opacity: 1, duration: 0.8, stagger: 0.1 }, 0.2)
@@ -21,7 +31,7 @@ export default function Preloader({ onReveal, onDone }: { onReveal: () => void; 
           obj,
           {
             v: 100,
-            duration: 2.4,
+            duration: 1.25,
             ease: "power2.inOut",
             onUpdate: () => {
               if (counter.current) counter.current.textContent = String(Math.round(obj.v)).padStart(3, "0");
@@ -30,10 +40,10 @@ export default function Preloader({ onReveal, onDone }: { onReveal: () => void; 
           },
           0
         )
-        .to(".pl-line", { yPercent: -110, duration: 0.8, ease: "expo.in", stagger: 0.06 }, "+=0.2")
+        .to(".pl-line", { yPercent: -110, duration: 0.45, ease: "expo.in", stagger: 0.06 }, "+=0.05")
         .to(".pl-fade", { opacity: 0, duration: 0.4 }, "<")
         .call(onReveal, [], "-=0.1")
-        .to(root.current, { yPercent: -100, duration: 1.2, ease: "expo.inOut" }, "<");
+        .to(root.current, { yPercent: -100, duration: 0.65, ease: "expo.inOut" }, "<");
     }, root);
     return () => ctx.revert();
     // eslint-disable-next-line react-hooks/exhaustive-deps
