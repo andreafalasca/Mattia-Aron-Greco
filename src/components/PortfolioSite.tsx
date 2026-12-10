@@ -76,9 +76,6 @@ export default function PortfolioSite({ ready, allowMedia, openPrivacy, openCook
         color: "#f4511e", stagger: 0.025, ease: "none",
         scrollTrigger: { trigger: statement, start: "top 85%", end: "bottom 35%", scrub: true },
       });
-      gsap.utils.toArray<HTMLElement>(".project-thumb", mainRef.current).forEach((thumb) => {
-        gsap.fromTo(thumb, { y: 18 }, { y: 0, ease: "none", scrollTrigger: { trigger: thumb, start: "top bottom", end: "top 55%", scrub: true } });
-      });
     });
     return () => media.revert();
   }, []);

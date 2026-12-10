@@ -70,3 +70,16 @@ describe("testo animato", () => {
     expect(heading.querySelectorAll(".statement-letter").length).toBeGreaterThan(0);
   });
 });
+
+
+describe("galleria lavori", () => {
+  it("filtra i progetti e ripristina tutti i sei lavori", () => {
+    renderPage();
+    expect(screen.getAllByRole("button", { name: /Progetto di esempio/ })).toHaveLength(6);
+    fireEvent.click(screen.getByRole("button", { name: "Servizio 02", pressed: false }));
+    expect(screen.getAllByRole("button", { name: /Progetto di esempio/ })).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "Servizio 02", pressed: true })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Tutti", pressed: false }));
+    expect(screen.getAllByRole("button", { name: /Progetto di esempio/ })).toHaveLength(6);
+  });
+});
