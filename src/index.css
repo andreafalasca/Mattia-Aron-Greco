@@ -34,7 +34,13 @@ body {
   overflow-x: hidden;
 }
 
+/* Selezione coerente su sezioni chiare, scure e campi di testo. */
 ::selection {
+  background: var(--color-flame);
+  color: var(--color-ink);
+  -webkit-text-fill-color: var(--color-ink);
+}
+::-moz-selection {
   background: var(--color-flame);
   color: var(--color-ink);
 }
@@ -311,3 +317,7 @@ body {
  .hero-content .mono{gap:1rem;font-size:.6rem}
  .hero-buttons .site-button{min-height:3rem}
 }
+
+/* Il focus delle scelte rimane distinguibile anche sul modulo chiaro. */
+.contact-site .choice-group input:focus-visible + span{outline:2px solid var(--color-ink);outline-offset:3px;box-shadow:0 0 0 5px var(--color-flame)}
+.contact-site input[type="checkbox"],.contact-site input[type="radio"]{accent-color:var(--color-ink)}
