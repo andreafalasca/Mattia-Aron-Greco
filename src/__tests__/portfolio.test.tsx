@@ -73,33 +73,22 @@ describe("testo animato", () => {
 
 
 describe("galleria lavori", () => {
-  it("filtra i progetti e ripristina tutti i sei lavori", () => {
-    renderPage();
+  it("mostra tutti i sei progetti sia in galleria che in griglia", () => {
+    const { container } = renderPage();
+    const gallery = screen.getByRole("button", { name: "Galleria" });
+    const grid = screen.getByRole("button", { name: "Griglia" });
+    expect(gallery.getAttribute("aria-pressed")).toBe("true");
     expect(screen.getAllByRole("button", { name: /Progetto di esempio/ })).toHaveLength(6);
-    fireEvent.click(screen.getByRole("button", { name: "Servizio 02", pressed: false }));
-    expect(screen.getAllByRole("button", { name: /Progetto di esempio/ })).toHaveLength(2);
-    expect(screen.getByRole("button", { name: "Servizio 02", pressed: true })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Tutti", pressed: false }));
+    expect(screen.queryByRole("button", { name: "Servizio 02", pressed: false })).toBeNull();
+    fireEvent.click(grid);
+    expect(grid.getAttribute("aria-pressed")).toBe("true");
+    expect(container.querySelector(".project-grid.is-grid")).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: /Progetto di esempio/ })).toHaveLength(6);
+    fireEvent.click(gallery);
+    expect(container.querySelector(".project-grid.is-gallery")).toBeTruthy();
     expect(screen.getAllByRole("button", { name: /Progetto di esempio/ })).toHaveLength(6);
   });
 });
-
-
-it("passa fra galleria e griglia mantenendo il filtro selezionato", () => {
-  const { container } = renderPage();
-  const gallery = screen.getByRole("button", { name: "Galleria" });
-  const grid = screen.getByRole("button", { name: "Griglia" });
-  expect(gallery.getAttribute("aria-pressed")).toBe("true");
-  fireEvent.click(screen.getByRole("button", { name: "Servizio 02", pressed: false }));
-  fireEvent.click(grid);
-  expect(grid.getAttribute("aria-pressed")).toBe("true");
-  expect(container.querySelector(".project-grid.is-grid")).toBeTruthy();
-  expect(screen.getAllByRole("button", { name: /Progetto di esempio/ })).toHaveLength(2);
-  fireEvent.click(gallery);
-  expect(container.querySelector(".project-grid.is-gallery")).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Servizio 02", pressed: true })).toBeTruthy();
-});
-
 
 it("non usa una copertina estranea al video di sfondo", () => {
   const { container } = render(<PortfolioSite ready allowMedia openPrivacy={() => {}} openCookies={() => {}} openSettings={() => {}} />);
