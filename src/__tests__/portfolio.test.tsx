@@ -90,6 +90,19 @@ describe("galleria lavori", () => {
   });
 });
 
+it("filtra per progetto e conserva il filtro cambiando vista", () => {
+  renderPage();
+  fireEvent.click(screen.getByRole("button", { name: "Progetto 03" }));
+  expect(screen.getAllByRole("button", { name: /Progetto di esempio/ })).toHaveLength(1);
+  expect(screen.getByRole("button", { name: "Progetto 03", pressed: true })).toBeTruthy();
+  expect(screen.getByRole("button", { name: /Progetto di esempio 03/ })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Griglia" }));
+  expect(screen.getAllByRole("button", { name: /Progetto di esempio/ })).toHaveLength(1);
+  fireEvent.click(screen.getByRole("button", { name: "Tutti" }));
+  expect(screen.getAllByRole("button", { name: /Progetto di esempio/ })).toHaveLength(6);
+});
+
+
 it("non usa una copertina estranea al video di sfondo", () => {
   const { container } = render(<PortfolioSite ready allowMedia openPrivacy={() => {}} openCookies={() => {}} openSettings={() => {}} />);
   const video = container.querySelector(".hero-background") as HTMLVideoElement;
