@@ -99,3 +99,12 @@ it("passa fra galleria e griglia mantenendo il filtro selezionato", () => {
   expect(container.querySelector(".project-grid.is-gallery")).toBeTruthy();
   expect(screen.getByRole("button", { name: "Servizio 02", pressed: true })).toBeTruthy();
 });
+
+
+it("non usa una copertina estranea al video di sfondo", () => {
+  const { container } = render(<PortfolioSite ready allowMedia openPrivacy={() => {}} openCookies={() => {}} openSettings={() => {}} />);
+  const video = container.querySelector(".hero-background") as HTMLVideoElement;
+  expect(video).toBeTruthy();
+  expect(video.getAttribute("src")).toContain("/40556614/");
+  expect(video.hasAttribute("poster")).toBe(false);
+});
