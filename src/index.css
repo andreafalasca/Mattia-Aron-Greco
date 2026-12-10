@@ -349,3 +349,7 @@ body {
 @media(prefers-reduced-motion:reduce){.intro-curtain{transition:none}.hero-background,.works-section .project-grid.is-gallery .project-card{animation:none}.hero-content h1{will-change:auto}}
 /* GSAP controls the title during scroll; avoid competing CSS transforms. */
 @media(prefers-reduced-motion:no-preference){.hero-content.is-ready h1{animation:none}}
+/* Stati interattivi coerenti e leggibili con la palette del sito. */
+.hero-buttons .site-button:hover{background:var(--color-flame);border-color:var(--color-flame);color:var(--color-ink)}
+.works-view button[aria-pressed=true]{border-color:var(--color-flame)}
+@media (hover:hover) and (pointer:fine){.desktop-nav a{opacity:1}}
