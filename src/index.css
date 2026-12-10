@@ -236,3 +236,30 @@ body {
   .hero-content .mono{gap:1rem;font-size:.62rem}
   .works-section .project-thumb{aspect-ratio:1.22}
 }
+
+/* Archivio cinematografico: ogni lavoro è un fotogramma, non una card. */
+.works-section{padding-left:0;padding-right:0}
+.works-section .site-inner{max-width:none}
+.works-section .site-inner > .mono,.works-section .section-intro,.works-section .filter-row{margin-left:clamp(1.25rem,5vw,5rem);margin-right:clamp(1.25rem,5vw,5rem)}
+.works-section .section-intro{max-width:1600px}
+.works-section .filter-row{padding-bottom:.25rem}
+.works-section .project-grid{display:block}
+.works-section .project-card,.works-section .project-card:nth-child(odd):not(:first-child),.works-section .project-card:nth-child(even){position:relative;display:block;margin:0;width:100%;overflow:hidden;background:#191a18;color:#fff}
+.works-section .project-thumb,.works-section .project-card:first-child .project-thumb{height:clamp(32rem,78svh,58rem);aspect-ratio:auto;border-radius:0;overflow:hidden}
+.works-section .project-thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,9,8,.93),rgba(10,9,8,.15) 50%,rgba(10,9,8,.4));pointer-events:none}
+.works-section .project-thumb img{height:100%;object-fit:cover;transform:scale(1.01);transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.works-section .project-card:hover .project-thumb img{transform:scale(1.06)}
+.works-section .project-number{z-index:1;top:clamp(1.5rem,4vw,4rem);left:clamp(1.25rem,5vw,5rem);background:#10110fb3;padding:.5rem .65rem}
+.works-section .project-vertical{z-index:1;top:clamp(1.5rem,4vw,4rem);right:clamp(1.25rem,5vw,5rem)}
+.works-section .project-play{z-index:1;left:auto;right:clamp(1.25rem,5vw,5rem);bottom:clamp(2rem,5vw,5rem);width:3.5rem;height:3.5rem}
+.works-section .project-caption{position:absolute;z-index:2;left:clamp(1.25rem,5vw,5rem);right:clamp(6rem,12vw,12rem);bottom:clamp(2rem,5vw,5rem);border:0;padding:0;pointer-events:none}
+.works-section .project-caption h3{font-size:clamp(2.6rem,7vw,7rem);line-height:.95;letter-spacing:-.055em;font-weight:600;text-shadow:0 2px 14px #000}
+.works-section .project-caption p{color:#fff;font-size:.7rem;margin-top:1rem;text-shadow:0 2px 8px #000}
+.works-section .project-caption>span{display:none}
+.works-section .project-card:focus-visible{outline:3px solid var(--color-flame);outline-offset:-5px}
+@media(max-width:767px){
+  .works-section .project-thumb,.works-section .project-card:first-child .project-thumb{height:clamp(28rem,72svh,42rem)}
+  .works-section .project-caption h3{font-size:clamp(2.5rem,10vw,4rem)}
+  .works-section .project-play{width:3rem;height:3rem}
+}
+@media(prefers-reduced-motion:reduce){.works-section .project-thumb img{transition:none}.works-section .project-card:hover .project-thumb img{transform:none}}
