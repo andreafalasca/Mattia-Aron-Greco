@@ -40,3 +40,23 @@ describe("intestazione", () => {
     expect(header.classList.contains("is-on-light")).toBe(true);
   });
 });
+
+it("non rende attiva la navigazione finché l'introduzione è visibile", () => {
+  const { container, rerender } = render(<Header visible={false} />);
+  const header = container.querySelector("header")!;
+  expect(header.getAttribute("aria-hidden")).toBe("true");
+  expect(header.querySelector<HTMLAnchorElement>(".header-brand")?.tabIndex).toBe(-1);
+  rerender(<Header visible />);
+  expect(header.getAttribute("aria-hidden")).toBe("false");
+  expect(header.querySelector<HTMLAnchorElement>(".header-brand")?.tabIndex).toBe(0);
+});
+
+it("supporta il cambio dimensione anche con le API media query precedenti", () => {
+  const addListener = vi.fn(); const removeListener = vi.fn();
+  window.matchMedia = vi.fn().mockReturnValue({ matches: false, addListener, removeListener });
+  render(<Header visible />);
+  fireEvent.click(screen.getByRole("button", { name: "Apri menu" }));
+  expect(addListener).toHaveBeenCalledOnce();
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(removeListener).toHaveBeenCalledOnce();
+});

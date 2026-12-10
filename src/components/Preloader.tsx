@@ -15,11 +15,20 @@ export default function Preloader({ onReveal, onDone }: { onReveal: () => void; 
       return () => window.clearTimeout(id);
     }
     const obj = { v: 0 };
+    let revealed = false;
+    let finished = false;
+    const reveal = () => { if (!revealed) { revealed = true; onReveal(); } };
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      reveal();
+      try { sessionStorage.setItem("intro-seen", "1"); } catch { /* Intro still works without storage. */ }
+      onDone();
+    };
+    // If animation is interrupted or stalled, the site must not remain blocked.
+    const fallback = window.setTimeout(finish, 6000);
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ onComplete: () => {
-        try { sessionStorage.setItem("intro-seen", "1"); } catch { /* Intro still works without storage. */ }
-        onDone();
-      } });
+      const tl = gsap.timeline({ onComplete: finish });
       tl.fromTo(
         ".pl-line",
         { yPercent: 110 },
@@ -42,10 +51,10 @@ export default function Preloader({ onReveal, onDone }: { onReveal: () => void; 
         )
         .to(".pl-line", { yPercent: -110, duration: 0.45, ease: "expo.in", stagger: 0.06 }, "+=0.05")
         .to(".pl-fade", { opacity: 0, duration: 0.4 }, "<")
-        .call(onReveal, [], "-=0.1")
+        .call(reveal, [], "-=0.1")
         .to(root.current, { yPercent: -100, duration: 0.65, ease: "expo.inOut" }, "<");
     }, root);
-    return () => ctx.revert();
+    return () => { window.clearTimeout(fallback); ctx.revert(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

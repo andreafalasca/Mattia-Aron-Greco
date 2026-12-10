@@ -11,13 +11,18 @@ export default function Cursor() {
     const w = wrap.current!;
     const c = circle.current!;
     const l = label.current!;
-    document.documentElement.classList.add("has-cursor");
 
     gsap.set(w, { xPercent: 0, opacity: 0 });
     const xTo = gsap.quickTo(w, "x", { duration: 0.35, ease: "power3" });
     const yTo = gsap.quickTo(w, "y", { duration: 0.35, ease: "power3" });
 
+    let activated = false;
     const move = (e: MouseEvent) => {
+      if (!activated) {
+        gsap.set(w, { x: e.clientX, y: e.clientY });
+        document.documentElement.classList.add("has-cursor");
+        activated = true;
+      }
       xTo(e.clientX);
       yTo(e.clientY);
       const target = e.target instanceof Element ? e.target : null;
