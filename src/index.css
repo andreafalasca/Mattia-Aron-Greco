@@ -206,3 +206,33 @@ body {
   .hero-bottom-bar{gap:1rem}
   .project-grid{row-gap:4rem}
 }
+
+/* Direzione cinematografica: un progetto protagonista e dettagli discreti. */
+.grain{opacity:.035}
+.hero-site{min-height:100svh}
+.hero-site::after{background:linear-gradient(90deg,rgba(10,9,8,.55),rgba(10,9,8,.12) 75%)}
+.hero-content{padding-bottom:clamp(1rem,4vh,4rem)}
+.hero-content h1{width:fit-content;text-shadow:0 2px 32px #0008}
+.hero-content>p{text-shadow:0 2px 14px #000}
+.hero-buttons .outline-button{background:#10110f99;border-color:#eeebe6b3}
+.works-section{border-top:1px solid #eeebe633}
+.works-section .site-inner{max-width:1800px}
+.works-section .filter-row{margin-bottom:clamp(2rem,4vw,4rem)}
+.works-section .project-grid{align-items:start}
+.works-section .project-thumb{aspect-ratio:1.5}
+.works-section .project-number{background:#10110fd9;color:#fff;padding:.5rem .65rem}
+.works-section .project-vertical{color:#fff}
+.works-section .project-caption{border-bottom:1px solid #eeebe633;padding-bottom:1.25rem}
+.works-section .project-caption h3{font-size:clamp(1.4rem,2.4vw,2.5rem)}
+.works-section .project-card:focus-visible{outline-offset:6px}
+@media(min-width:768px){
+  .works-section .project-card:first-child{grid-column:1 / -1}
+  .works-section .project-card:first-child .project-thumb{aspect-ratio:2 / 1}
+  .works-section .project-card:nth-child(even){margin-top:0}
+  .works-section .project-card:nth-child(odd):not(:first-child){margin-top:clamp(3rem,7vw,7rem)}
+}
+@media(max-width:767px){
+  .hero-content{padding-bottom:1rem}
+  .hero-content .mono{gap:1rem;font-size:.62rem}
+  .works-section .project-thumb{aspect-ratio:1.22}
+}
