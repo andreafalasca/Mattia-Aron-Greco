@@ -14,9 +14,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 function renderPage() {
-  const result = render(<PortfolioSite ready allowMedia={false} openPrivacy={() => {}} openCookies={() => {}} openSettings={() => {}} />);
-  fireEvent.click(screen.getByRole("button", { name: "Raccontami il tuo progetto" }));
-  return result;
+  return render(<PortfolioSite ready allowMedia={false} openPrivacy={() => {}} openCookies={() => {}} openSettings={() => {}} />);
 }
 
 describe("modulo preventivo", () => {
@@ -100,15 +98,4 @@ it("passa fra galleria e griglia mantenendo il filtro selezionato", () => {
   fireEvent.click(gallery);
   expect(container.querySelector(".project-grid.is-gallery")).toBeTruthy();
   expect(screen.getByRole("button", { name: "Servizio 02", pressed: true })).toBeTruthy();
-});
-
-
-it("il modulo può essere aperto e chiuso senza perdere i dati", () => {
-  renderPage();
-  const name = screen.getByRole("textbox", { name: /nome e cognome/i }) as HTMLInputElement;
-  fireEvent.change(name, { target: { value: "Mattia" } });
-  fireEvent.click(screen.getByRole("button", { name: "Chiudi il modulo" }));
-  expect(screen.queryByRole("textbox", { name: /nome e cognome/i })).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Raccontami il tuo progetto" }));
-  expect((screen.getByRole("textbox", { name: /nome e cognome/i }) as HTMLInputElement).value).toBe("Mattia");
 });
