@@ -292,3 +292,22 @@ body {
 .works-section .is-grid .project-play{width:2.5rem;height:2.5rem;right:1rem;bottom:1rem}
 .works-section .is-grid .project-card:focus-visible{outline-offset:5px}
 @media(max-width:600px){.works-section .is-grid .project-thumb,.works-section .is-grid .project-card:first-child .project-thumb{aspect-ratio:16 / 10}}
+
+/* Hero: stesso linguaggio del portfolio, più respiro al fotogramma. */
+.hero-site{min-height:100svh;align-items:flex-end;padding-bottom:clamp(7.5rem,14vh,10rem)}
+.hero-site::after{background:linear-gradient(90deg,rgba(10,9,8,.58) 0%,rgba(10,9,8,.18) 56%,transparent 100%)}
+.hero-site>div.bg-gradient-to-t{background-image:linear-gradient(0deg,rgba(10,9,8,.94) 0%,rgba(10,9,8,.28) 55%,rgba(10,9,8,.6) 100%)}
+.hero-content .mono{max-width:30rem;color:var(--color-bone);font-size:.62rem;letter-spacing:.13em}
+.hero-content h1{font-size:clamp(4rem,11vw,11rem);line-height:.84;max-width:10ch;text-shadow:0 2px 24px #000a}
+.hero-content>p{max-width:22rem;margin-top:1.5rem;font-size:clamp(1.35rem,2vw,1.85rem);line-height:1.2;text-shadow:0 2px 12px #000}
+.hero-buttons{margin-top:1.75rem;gap:.65rem}
+.hero-buttons .site-button{min-height:2.85rem;font-size:.65rem;padding:.8rem 1.2rem}
+.hero-buttons .outline-button{background:#10110f99;border-color:#eeebe680}
+.hero-bottom-bar{border-color:#eeebe666;color:var(--color-bone)}
+@media(max-width:767px){
+ .hero-site{padding-top:8rem;padding-bottom:8rem}
+ .hero-content h1{font-size:clamp(3.5rem,12.5vw,5.75rem)}
+ .hero-content>p{font-size:clamp(1.3rem,5vw,1.7rem)}
+ .hero-content .mono{gap:1rem;font-size:.6rem}
+ .hero-buttons .site-button{min-height:3rem}
+}
