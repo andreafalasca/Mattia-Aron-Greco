@@ -321,35 +321,3 @@ body {
 /* Il focus delle scelte rimane distinguibile anche sul modulo chiaro. */
 .contact-site .choice-group input:focus-visible + span{outline:2px solid var(--color-ink);outline-offset:3px;box-shadow:0 0 0 5px var(--color-flame)}
 .contact-site input[type="checkbox"],.contact-site input[type="radio"]{accent-color:var(--color-ink)}
-
-/* Ritmo cinematografico: un fotogramma alla volta, senza nascondere i comandi. */
-.intro-curtain{position:fixed;inset:0;z-index:150;display:grid;place-items:center;background:var(--color-ink);color:var(--color-bone);transition:opacity .5s ease;pointer-events:all}
-.intro-curtain span span{color:var(--color-stone)}
-.intro-curtain.is-leaving{opacity:0;pointer-events:none}
-.hero-background{animation:hero-video-in 1s ease both,hero-drift 18s ease-in-out infinite alternate;filter:saturate(.8) contrast(1.08)}
-@keyframes hero-video-in{from{opacity:0}to{opacity:1}}
-.hero-site::after{background:linear-gradient(90deg,#0a090887,transparent 68%),radial-gradient(ellipse at center,transparent 45%,#0a09087a 100%)}
-.hero-scroll{color:var(--color-bone);text-decoration:none}.hero-scroll:hover{color:var(--color-flame)}
-.hero-buttons .site-button{background:#10110f99;border-color:#eeebe69c}
-.hero-content h1{will-change:transform,opacity}
-.works-section .project-grid.is-gallery .project-thumb,.works-section .project-grid.is-gallery .project-card:first-child .project-thumb{height:100svh;min-height:34rem;max-height:none}
-.works-section .project-grid.is-gallery .project-card{animation:cinema-frame-in .45s ease both}
-@keyframes cinema-frame-in{from{opacity:.55}to{opacity:1}}
-.works-section .filter-row{gap:.35rem}
-.works-section .filter-row button{border-color:transparent;padding:.55rem .75rem;color:#d0cbc3}
-.works-section .filter-row button:hover{border-color:#eeebe680}
-.works-section .filter-row button.selected{background:transparent;border-color:var(--color-flame);color:var(--color-bone)}
-.works-view{gap:.3rem}
-.works-view button{border-color:transparent;padding:.55rem .7rem}
-.works-view button[aria-pressed=true]{background:transparent;color:var(--color-bone);border-color:#eeebe680}
-.works-section .project-grid.is-grid{column-gap:clamp(.75rem,1.5vw,1.5rem);row-gap:clamp(2rem,4vw,4rem)}
-.works-section .is-grid .project-caption h3{font-size:clamp(1.1rem,1.5vw,1.5rem)}
-@media (hover:hover) and (pointer:fine){.desktop-nav a{opacity:.8}.site-header:hover .desktop-nav a,.site-header:focus-within .desktop-nav a{opacity:1}}
-@media(max-width:767px){.works-section .project-grid.is-gallery .project-thumb,.works-section .project-grid.is-gallery .project-card:first-child .project-thumb{height:85svh;min-height:28rem}}
-@media(prefers-reduced-motion:reduce){.intro-curtain{transition:none}.hero-background,.works-section .project-grid.is-gallery .project-card{animation:none}.hero-content h1{will-change:auto}}
-/* GSAP controls the title during scroll; avoid competing CSS transforms. */
-@media(prefers-reduced-motion:no-preference){.hero-content.is-ready h1{animation:none}}
-/* Stati interattivi coerenti e leggibili con la palette del sito. */
-.hero-buttons .site-button:hover{background:var(--color-flame);border-color:var(--color-flame);color:var(--color-ink)}
-.works-view button[aria-pressed=true]{border-color:var(--color-flame)}
-@media (hover:hover) and (pointer:fine){.desktop-nav a{opacity:1}}
