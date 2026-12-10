@@ -8,7 +8,8 @@ let instance: Lenis | null = null;
 
 export function initScroll(): Lenis {
   if (instance) return instance;
-  const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.95 });
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.95, smoothWheel: !reducedMotion });
   lenis.on("scroll", ScrollTrigger.update);
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
@@ -21,11 +22,17 @@ export function getLenis() {
 }
 
 export function scrollToTarget(target: string | number | HTMLElement) {
-  instance?.scrollTo(target, {
-    immediate: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-    duration: 1.1,
-    easing: (t: number) => 1 - Math.pow(1 - t, 4),
-  });
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (instance) {
+    instance.scrollTo(target, { immediate: reduced, duration: 1.1, easing: (t: number) => 1 - Math.pow(1 - t, 4) });
+    return;
+  }
+  if (typeof target === "number") {
+    window.scrollTo({ top: target, behavior: reduced ? "auto" : "smooth" });
+  } else {
+    const element = typeof target === "string" ? document.getElementById(target.replace(/^#/, "")) : target;
+    element?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  }
 }
 
 export { gsap, ScrollTrigger };

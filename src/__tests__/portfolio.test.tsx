@@ -110,3 +110,16 @@ it("non usa una copertina estranea al video di sfondo", () => {
   expect(video.getAttribute("src")).toContain("/40556614/");
   expect(video.hasAttribute("poster")).toBe(false);
 });
+
+it("ferma e rimuove il video quando i media esterni vengono disattivati", () => {
+  window.matchMedia = vi.fn().mockImplementation(() => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }));
+  const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+  const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+  const props = { ready: true, openPrivacy: () => {}, openCookies: () => {}, openSettings: () => {} };
+  const { container, rerender } = render(<PortfolioSite {...props} allowMedia />);
+  expect(play).toHaveBeenCalled();
+  rerender(<PortfolioSite {...props} allowMedia={false} />);
+  expect(pause).toHaveBeenCalled();
+  expect(container.querySelector("video")).toBeNull();
+  play.mockRestore(); pause.mockRestore();
+});
